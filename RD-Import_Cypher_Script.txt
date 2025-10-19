@@ -1,0 +1,187 @@
+1. Key statement
+--Assessment
+CYPHER 5 CREATE CONSTRAINT `Assessments.csv` IF NOT EXISTS
+FOR (n: `Assessment`)
+REQUIRE (n.`assessmentId`) IS UNIQUE;
+
+--Load csv_data
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`AssessmentID` IN $idsToSkip AND NOT toInteger(trim(nodeRecord.`AssessmentID`)) IS NULL
+MERGE (n: `Assessment` { `assessmentId`: toInteger(trim(nodeRecord.`AssessmentID`)) })
+SET n.`type` = nodeRecord.`Type`
+SET n.`dueDate` = datetime(nodeRecord.`DueDate`)
+SET n.`maxMark` = toInteger(trim(nodeRecord.`MaxMarks`))
+SET n.`weighting` = toFloat(trim(nodeRecord.`Weighting`));
+
+2. Key statement
+--Course
+CYPHER 5 CREATE CONSTRAINT `Courses.csv` IF NOT EXISTS
+FOR (n: `Course`)
+REQUIRE (n.`courseId`) IS UNIQUE;
+
+--Load statement
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`CourseID` IN $idsToSkip AND NOT toInteger(trim(nodeRecord.`CourseID`)) IS NULL
+MERGE (n: `Course` { `courseId`: toInteger(trim(nodeRecord.`CourseID`)) })
+SET n.`courseName` = nodeRecord.`CourseName`
+SET n.`faculty` = nodeRecord.`Faculty`
+SET n.`creditPoint` = toInteger(trim(nodeRecord.`CreditPoints`))
+SET n.`duration` = nodeRecord.`Duration`
+SET n.`coordinator` = nodeRecord.`Coordinator`;
+
+3.Key statement
+--Enrolments
+CYPHER 5 CREATE CONSTRAINT `Enrolments.csv` IF NOT EXISTS
+FOR (n: `Enrolment`)
+REQUIRE (n.`enrolmentId`) IS UNIQUE;
+
+--Load statement
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`EnrolmentID` IN $idsToSkip AND NOT toInteger(trim(nodeRecord.`EnrolmentID`)) IS NULL
+MERGE (n: `Enrolment` { `enrolmentId`: toInteger(trim(nodeRecord.`EnrolmentID`)) })
+SET n.`semester` = nodeRecord.`Semester`
+SET n.`year` = toInteger(trim(nodeRecord.`Year`))
+SET n.`status` = nodeRecord.`Status`
+SET n.`finalGrade` = nodeRecord.`FinalGrade`;
+
+4. Key statement
+--Grades
+CYPHER 5 CREATE CONSTRAINT `Grades.csv` IF NOT EXISTS
+FOR (n: `Grade`)
+REQUIRE (n.`recordId`) IS UNIQUE;
+
+--Load statement
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`RecordID` IN $idsToSkip AND NOT toInteger(trim(nodeRecord.`RecordID`)) IS NULL
+MERGE (n: `Grade` { `recordId`: toInteger(trim(nodeRecord.`RecordID`)) })
+SET n.`gpa` = toFloat(trim(nodeRecord.`GPA`))
+SET n.`completedSubject` = nodeRecord.`CompletedSubjects`
+SET n.`graduationStatus` = nodeRecord.`GraduationStatus`;
+
+5. Key statement
+--Instructor
+CYPHER 5 CREATE CONSTRAINT `Instructors.csv` IF NOT EXISTS
+FOR (n: `Instructor`)
+REQUIRE (n.`instructorId`) IS UNIQUE;
+
+--Load statement
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`InstructorID` IN $idsToSkip AND NOT toInteger(trim(nodeRecord.`InstructorID`)) IS NULL
+MERGE (n: `Instructor` { `instructorId`: toInteger(trim(nodeRecord.`InstructorID`)) })
+SET n.`name` = nodeRecord.`Name`
+SET n.`department` = nodeRecord.`Department`
+SET n.`email` = nodeRecord.`Email`
+SET n.`officeLocation` = nodeRecord.`OfficeLocation`;
+
+6. Key statement
+--Students
+CYPHER 5 CREATE CONSTRAINT `Students.csv` IF NOT EXISTS
+FOR (n: `Student`)
+REQUIRE (n.`studentId`) IS UNIQUE;
+
+--Load statement
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`StudentID` IN $idsToSkip AND NOT toInteger(trim(nodeRecord.`StudentID`)) IS NULL
+MERGE (n: `Student` { `studentId`: toInteger(trim(nodeRecord.`StudentID`)) })
+SET n.`fullName` = nodeRecord.`FullName`
+SET n.`dateOfBirth` = datetime(nodeRecord.`DateOfBirth`)
+SET n.`email` = nodeRecord.`Email`
+SET n.`phone` = toInteger(trim(nodeRecord.`Phone`))
+SET n.`address` = nodeRecord.`Address`
+SET n.`admissionYear` = toInteger(trim(nodeRecord.`AdmissionYear`))
+SET n.`programEnrolled` = nodeRecord.`ProgramEnrolled`
+SET n.`status` = nodeRecord.`Status`;
+
+7. Key statement
+--Subjects
+CYPHER 5 CREATE CONSTRAINT `Subjects.csv` IF NOT EXISTS
+FOR (n: `Subject`)
+REQUIRE (n.`subjectCode`) IS UNIQUE;
+
+--Load statement
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`SubjectCode` IN $idsToSkip AND NOT nodeRecord.`SubjectCode` IS NULL
+MERGE (n: `Subject` { `subjectCode`: nodeRecord.`SubjectCode` })
+SET n.`subjectName` = nodeRecord.`SubjectName`
+SET n.`creditPoint` = toInteger(trim(nodeRecord.`CreditPoints`))
+SET n.`semesterOffered` = nodeRecord.`SemesterOffered`
+SET n.`prerequisite` = nodeRecord.`Prerequisites`;
+
+8. Key statement
+--Timetables
+CYPHER 5 CREATE CONSTRAINT `Timetables.csv` IF NOT EXISTS
+FOR (n: `Timetable`)
+REQUIRE (n.`timetableId`) IS UNIQUE;
+
+--Load statement
+CYPHER 5 UNWIND $nodeRecords AS nodeRecord
+WITH *
+WHERE NOT nodeRecord.`TimetableID` IN $idsToSkip AND NOT toInteger(trim(nodeRecord.`TimetableID`)) IS NULL
+MERGE (n: `Timetable` { `timetableId`: toInteger(trim(nodeRecord.`TimetableID`)) })
+SET n.`classType` = nodeRecord.`ClassType`
+SET n.`day` = nodeRecord.`Day`
+SET n.`time` = nodeRecord.`Time`
+SET n.`location` = nodeRecord.`Location`;
+
+--Relations
+--BELONGS_TO_SUBJECT
+--Load statement
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Assessment` { `assessmentId`: toInteger(trim(relRecord.`AssessmentID`)) })
+MATCH (target: `Subject` { `subjectCode`: relRecord.`SubjectCode` })
+MERGE (source)-[r: `BELONGS_TO_SUBJECT`]->(target);
+
+--FOR_STUDENT
+Load statement
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Enrolment` { `enrolmentId`: toInteger(trim(relRecord.`EnrolmentID`)) })
+MATCH (target: `Student` { `studentId`: toInteger(trim(relRecord.`StudentID`)) })
+MERGE (source)-[r: `FOR_STUDENT`]->(target);
+
+--FOR_SUBJECT
+Load statement
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Enrolment` { `enrolmentId`: toInteger(trim(relRecord.`EnrolmentID`)) })
+MATCH (target: `Subject` { `subjectCode`: relRecord.`SubjectCode` })
+MERGE (source)-[r: `FOR_SUBJECT`]->(target);
+
+--FOR_STUDENT
+Load statement
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Grade` { `recordId`: toInteger(trim(relRecord.`RecordID`)) })
+MATCH (target: `Student` { `studentId`: toInteger(trim(relRecord.`StudentID`)) })
+MERGE (source)-[r: `FOR_STUDENT`]->(target);
+
+--IN_COURSE
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Subject` { `subjectCode`: relRecord.`SubjectCode` })
+MATCH (target: `Course` { `courseId`: toInteger(trim(relRecord.`CourseID`)) })
+MERGE (source)-[r: `IN_COURSE`]->(target);
+
+--TAUGHT_BY
+Load statement
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Subject` { `subjectCode`: relRecord.`SubjectCode` })
+MATCH (target: `Instructor` { `instructorId`: toInteger(trim(relRecord.`InstructorID`)) })
+MERGE (source)-[r: `TAUGHT_BY`]->(target);
+
+--FOR_SUBJECT
+Load statement
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Timetable` { `timetableId`: toInteger(trim(relRecord.`TimetableID`)) })
+MATCH (target: `Subject` { `subjectCode`: relRecord.`SubjectCode` })
+MERGE (source)-[r: `FOR_SUBJECT`]->(target);
+
+--HAS_INSTRUCTOR
+Load statement
+CYPHER 5 UNWIND $relRecords AS relRecord
+MATCH (source: `Timetable` { `timetableId`: toInteger(trim(relRecord.`TimetableID`)) })
+MATCH (target: `Instructor` { `instructorId`: toInteger(trim(relRecord.`InstructorID`)) })
+MERGE (source)-[r: `HAS_INSTRUCTOR`]->(target);

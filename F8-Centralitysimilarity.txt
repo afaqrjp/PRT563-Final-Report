@@ -1,0 +1,21 @@
+--Cypher Query (Degree Centrality Approximation):
+MATCH (i:Instructor)<-[:TAUGHT_BY|:HAS_INSTRUCTOR]-(sub:Subject)-[:IN_COURSE]->(c:Course)
+WITH i, count(DISTINCT sub) AS subjectsTaught, count(DISTINCT c) AS coursesCovered
+RETURN i.name AS Instructor,
+       subjectsTaught,
+       coursesCovered,
+       (subjectsTaught + coursesCovered) AS score
+ORDER BY score DESC
+LIMIT 5;
+
+--Cypher Query (Shared Subjects Similarity)
+MATCH (s1:Student)<-[:FOR_STUDENT]-(e1:Enrolment)-[:FOR_SUBJECT]->(sub:Subject)
+MATCH (s2:Student)<-[:FOR_STUDENT]-(e2:Enrolment)-[:FOR_SUBJECT]->(sub)
+WHERE s1 <> s2
+WITH s1, s2, count(DISTINCT sub) AS commonSubjects
+WHERE commonSubjects > 0
+RETURN s1.fullName AS Student1,
+       s2.fullName AS Student2,
+       commonSubjects
+ORDER BY commonSubjects DESC
+LIMIT 10;

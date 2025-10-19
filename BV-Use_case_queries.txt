@@ -1,0 +1,44 @@
+1. Students admitted after 2019 (Active only)
+
+MATCH (s:Student)
+WHERE toInteger(s.admissionYear) > 2019 AND s.status = 'Active'
+RETURN s.studentId AS StudentID,
+       s.fullName AS FullName,
+       s.admissionYear AS AdmissionYear
+ORDER BY AdmissionYear;
+
+2. Subjects offered in Semester 1
+
+MATCH (sub:Subject)
+WHERE sub.semester = '1' OR sub.semesterOffered = '1' OR sub.semester CONTAINS '1' OR sub.semesterOffered CONTAINS '1'
+RETURN sub.subjectCode AS SubjectCode,
+       sub.subjectName AS SubjectName,
+       sub.creditPoint AS Credits
+ORDER BY SubjectCode;
+
+3. Student enrolments with course & instructor
+
+MATCH (s:Student {studentId: 1})<-[:FOR_STUDENT]-(en:Enrolment)-[:FOR_SUBJECT]->(sub:Subject)
+MATCH (sub)-[:IN_COURSE]->(c:Course)
+MATCH (sub)-[:TAUGHT_BY|:HAS_INSTRUCTOR]->(i:Instructor)
+RETURN s.studentId AS StudentID,
+       s.fullName AS StudentName,
+       sub.subjectCode AS SubjectCode,
+       sub.subjectName AS SubjectName,
+       c.courseName AS CourseName,
+       i.name AS Instructor
+ORDER BY SubjectCode;
+
+4. Students with GPA above cohort average
+
+// Step 1: Compute average GPA
+MATCH (g:Grade)
+WITH avg(g.gpa) AS avgGPA
+
+// Step 2: Return students above average
+MATCH (g2:Grade)-[:FOR_STUDENT]->(s:Student)
+WHERE g2.gpa > avgGPA
+RETURN s.studentId AS StudentID,
+       s.fullName AS FullName,
+       g2.gpa AS GPA
+ORDER BY GPA DESC;
